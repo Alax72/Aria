@@ -1,0 +1,26 @@
+# Aria com sua voz
+
+## O que foi alterado
+- `servidor.py`: backend com rota `/api/tts` para gerar áudio com XTTS-v2.
+- `chat.html`: o navegador pede o áudio ao servidor e reproduz a voz personalizada; não usa mais a voz padrão do Windows.
+- `minha_voz.mp3`: sua gravação usada como referência da voz.
+
+## Instalação (Windows)
+Use um ambiente Python compatível com o pacote Coqui TTS (recomendado Python 3.10 ou 3.11).
+
+1. Faça uma cópia de segurança dos arquivos atuais.
+2. Coloque `servidor_com_voz.py` no lugar do seu `servidor.py` (renomeie para `servidor.py`).
+3. Coloque `chat_com_voz.html` no lugar do seu `chat.html` (renomeie para `chat.html`).
+4. Coloque `minha_voz.mp3` na mesma pasta de `servidor.py`.
+5. No terminal, instale a dependência:
+   `pip install coqui-tts`
+6. Inicie como você já iniciava o servidor:
+   `python servidor.py`
+
+Na primeira fala, o XTTS-v2 baixa o modelo e pode demorar. Depois, a geração também pode levar alguns segundos. Uma GPU compatível ajuda; em CPU pode ficar lento.
+
+## Importante
+- O código pressupõe que `brain.py` e `persona.py` continuem na mesma pasta, como no seu projeto original.
+- Esta é uma integração inicial: não consegui testar a geração de áudio neste ambiente.
+- O XTTS-v2 tem termos/licença próprios. Confira se o uso pretendido está permitido antes de distribuir ou usar comercialmente.
+- Se a instalação do `coqui-tts` falhar, envie o erro completo do terminal e a versão do Python (`python --version`).
