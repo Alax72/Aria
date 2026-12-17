@@ -1,7 +1,13 @@
 from openai import OpenAI
 from config import OLLAMA_URL, OLLAMA_MODEL
 from memory import Memory
-from persona import system_prompt, idle_prompt_for_ai, idle_line
+from persona import (
+    system_prompt,
+    idle_prompt_for_ai,
+    idle_line,
+    registrar_interacao,
+    registrar_historico,
+)
 
 class Brain:
     def __init__(self):
@@ -10,8 +16,12 @@ class Brain:
         self._last_idle = ""
 
     def chat(self, user_text):
+        registrar_interacao(user_text)
+        registrar_historico("Usuário", user_text)
         self.memory.add("user", user_text, 1.0)
-        return self._generate()
+        reply = self._generate()
+        registrar_historico("Aria", reply)
+        return reply
 
     def initiative(self, stage=1):
         try:
