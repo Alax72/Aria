@@ -1,7 +1,12 @@
 import json, time, threading, asyncio, os, re, subprocess
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from brain import Brain
-from persona import current_mood
+from persona import (
+    current_mood,
+    ESTADO,
+    IDLE_STAGE_1_SECONDS,
+    IDLE_STAGE_2_SECONDS,
+)
 import edge_tts
 import pygame
 
@@ -107,14 +112,14 @@ def idle_loop():
             continue
         elapsed = time.time() - last_activity["t"]
 
-        if idle_stage["n"] == 0 and elapsed > 30:
+        if idle_stage["n"] == 0 and elapsed > IDLE_STAGE_1_SECONDS:
             line = brain.initiative(stage=1)
             idle_queue.append(line)
             gerar_e_tocar(line)
             idle_stage["n"] = 1
             last_activity["t"] = time.time()
 
-        elif idle_stage["n"] == 1 and elapsed > 60:
+        elif idle_stage["n"] == 1 and elapsed > IDLE_STAGE_2_SECONDS:
             line = brain.initiative(stage=2)
             idle_queue.append(line)
             gerar_e_tocar(line)
@@ -135,7 +140,10 @@ class Handler(BaseHTTPRequestHandler):
             self.end_headers()
             self.wfile.write(data)
         elif self.path == "/api/status":
-            self.send_json({"status": f"Humor: {current_mood()}", "idle": idle_queue[:]})
+            self.send_json({
+                "status": f"Humor: {current_mood()} | Estado: {ESTADO['emocao']}",
+                "idle": idle_queue[:],
+            })
             idle_queue.clear()
         elif self.path == "/api/tts.mp3":
             try:
